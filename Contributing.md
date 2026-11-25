@@ -5,6 +5,13 @@ Start with
 then pick a
 [good first issue](https://github.com/JoeyHammoth/SolidGround/labels/good%20first%20issue).
 
+## Claiming an issue
+
+Advertised issues are left unassigned on purpose. Comment on the issue to claim
+it; a maintainer assigns it within two business days. Open a pull request within
+seven days, or say in the issue that you need longer. After seven silent days the
+issue is unassigned again and returns to the pool.
+
 ## Setup
 
 ```bash
@@ -27,7 +34,7 @@ pnpm validate registry fixtures
 pnpm site:build
 ```
 
-Plus CodeQL, dependency review and OpenSSF Scorecard.
+Plus CodeQL and dependency review.
 
 ## Where things live
 
