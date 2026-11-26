@@ -28,11 +28,20 @@ Implemented:
   and publishes to `data`; `watchdog.yml` opens a `pipeline-stale` issue when
   `meta.json` is older than 72 hours and closes it again when a fresh collect
   lands (runbook: `docs/runbooks/watchdog.md`).
+- **Change events** — each collect diffs every record against the edition already
+  published on `data` and appends to `events.ndjson`: a new package, a status
+  change, a Solid 2 version change, or an override that crossed its expiry.
+  Events older than twelve months are compacted into one `summary` per month.
+  They are published as `/changes/` (filters by transition and category),
+  `/feed.xml` (Atom) and `/api/v1/events.json`.
+- **Deploy from live data** — `deploy.yml` checks out `data` and builds from it,
+  falling back to `fixtures/dataset` with a warning when the branch is
+  unreadable. A collect that changes the dataset dispatches a redeploy.
 
 Not implemented yet, tracked as issues:
 
 - Sandboxed import/build/types verification.
-- Events feed and Atom output.
+- Events for rules changes, Solid releases and anomaly holds (`meta.json` diffs).
 
 ## Data layout
 
@@ -41,6 +50,7 @@ data/
 ├─ index.json             # compact rows for the table, CLI and search
 ├─ meta.json              # counts, versions, freshness, anomaly state
 ├─ solid.json             # dist-tags and surface hashes
+├─ events.ndjson          # one change per line, oldest data compacted
 └─ packages/
    ├─ @kobalte__core.json # scoped names use "__"
    └─ ...
@@ -100,7 +110,8 @@ record on its own.
   exits non-zero while any disagreement lacks a hand verdict).
 - Watchdog triage (disabled schedule vs failing collect):
   [`docs/runbooks/watchdog.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/runbooks/watchdog.md)
-- Roll back a bad dataset: revert the offending commit on `data`; the push
-  triggers a redeploy.
+- Roll back a bad dataset: revert the offending commit on `data`, then run
+  `Deploy site` (`workflow_dispatch`). A push made outside `collect.yml` does
+  not trigger a redeploy by itself.
 - Force a single-package refresh: `workflow_dispatch` with `packages: ["name"]`
   (once the pipeline workflows ship).
