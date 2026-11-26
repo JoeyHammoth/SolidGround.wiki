@@ -19,11 +19,18 @@ Implemented:
 - **Engine** — seven statuses, six evidence levels, deterministic reasons.
 - **Dataset** — `index.json`, `meta.json`, `solid.json`, `packages/*.json`.
 - **Site and API** — static Astro output, JSON endpoints, badge JSON.
+- **Scanner** — parses published tarballs against the generated Solid 2 export
+  surface, covers ESM, shipped JSX and CJS builds. Accuracy is measured, not
+  asserted: 25 pinned packages, 320/320 agreement with an independent detector
+  (METHODOLOGY §5, reproduce with `pnpm eval:scanner`).
+- **Sentinel, collect and watchdog** — the hourly sentinel dispatches collection
+  when a Solid dist-tag, release or migration page changes; `collect.yml` scans
+  and publishes to `data`; `watchdog.yml` opens a `pipeline-stale` issue when
+  `meta.json` is older than 72 hours and closes it again when a fresh collect
+  lands (runbook: `docs/runbooks/watchdog.md`).
 
 Not implemented yet, tracked as issues:
 
-- Static scanner against the live Solid 2 export surface.
-- Hourly Solid sentinel and watchdog.
 - Sandboxed import/build/types verification.
 - Events feed and Atom output.
 
@@ -48,7 +55,7 @@ guide. Breaking schema changes bump both `schemaVersion` and the API path
 
 Every fact can be traced to a source, a package version, a fetch time, a
 fingerprint and a tool version. In v0.1 the record carries the tool and rules
-versions; the full per-fact envelope lands with the scanner.
+versions; the full per-fact envelope is not in the record yet.
 
 ## Freshness
 
@@ -89,6 +96,10 @@ record on its own.
 ## Runbooks
 
 - Re-enable a disabled workflow: `gh workflow enable <workflow.yml>`
+- Reproduce the scan accuracy measurement: `pnpm eval:scanner` (network access;
+  exits non-zero while any disagreement lacks a hand verdict).
+- Watchdog triage (disabled schedule vs failing collect):
+  [`docs/runbooks/watchdog.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/runbooks/watchdog.md)
 - Roll back a bad dataset: revert the offending commit on `data`; the push
   triggers a redeploy.
 - Force a single-package refresh: `workflow_dispatch` with `packages: ["name"]`
