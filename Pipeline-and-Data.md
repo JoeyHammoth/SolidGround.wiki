@@ -69,7 +69,9 @@ Partially implemented, tracked in
   page can show what was actually imported. `@kobalte/core@2.0.0-alpha.5` passes
   through `@kobalte/core/accordion`; the root import fails on the alpha's
   packaging. Once a pass is published, the package page lists the import, build
-  and types verdicts, when the cell finished, and the probed specifier.
+  and types verdicts, when the cell finished, and the probed specifier; the home
+  table's "Probed" column and the `smokeTarget` field on `index.json` rows show
+  the same thing without opening the package.
 
   Control verdicts are durable. `smoke:report` writes them even when it discards
   a batch, a `history` job appends them to `data/smoke/controls.jsonl` on every
@@ -170,7 +172,8 @@ record on its own.
   or `--now` to test a different window.
 - A red `blocked audit` job means the committed research note no longer matches
   the dataset: run `pnpm audit:blocked --data data`, review and commit the diff.
-  The job closes its own issue on the next green run.
+  The job syncs its issue through `pnpm audit:issue --stale|--clean` and closes
+  it on the next green run; the create/comment/close branches are unit-tested.
 - Promote the matrix past phase 0: once `/health/` shows fourteen clean control
   days, dispatch `Verify` with `publish: true`; the same input is the roll-forward
   every night after that.
