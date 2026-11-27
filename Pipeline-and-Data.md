@@ -189,9 +189,14 @@ record on its own.
   summary never validates itself.
 - `/api/v1/gate.json` publishes the same gate state (`streak`, `required`,
   `remaining`, `ready`, `lastRun`) for monitors, and `/health/` links it beside
-  `meta.json` and `solid.json`. `/api/v1/validation.json` publishes the recorded
-  schema summary, returning `recorded: false` with null fields when a build has
-  none; its `targets` are dataset labels (`data`), not runner checkout paths.
+  `meta.json` and `solid.json`. `/api/v1/controls.json` publishes the audit
+  trail itself: the gate numbers plus one entry per UTC day with `runs`,
+  `failures` and failures grouped by control id. `/api/v1/validation.json`
+  publishes the recorded schema summary, returning `recorded: false` with null
+  fields when a build has none; its `targets` are dataset labels (`data`), not
+  runner checkout paths. Each response carries a `$schema` field pointing at its
+  schema in `packages/schema/schemas/`, so a consumer can validate a payload
+  without hard-coding the repository path.
 - `/llms.txt` is generated at build rather than copied from `public/`, so its
   Publish gate section carries the current streak, remaining days, last control
   run and validation result. `/health/` draws the last fourteen control days as
@@ -201,9 +206,12 @@ record on its own.
   The footer links `llms.txt`, and a test fails when the README JSON API table
   and `site/src/pages/api/v1` disagree. The table links `gate.schema.json` and
   `validation.schema.json`, tests validate the generated bodies against them
-  (including a gate with no runs), and `pnpm smoke:status` uses the same grouped
-  failure rendering as the page. `smoke:status --json` emits that grouped report
-  for monitors, and `llms.txt` links both schemas.
+  (including a gate with no runs and a grouped control day), and
+  `pnpm smoke:status` uses the same grouped failure rendering as the page.
+  `smoke:status --json` emits that grouped report for monitors, and `llms.txt`
+  links all three schemas. `smoke:status --strict` exits non-zero when the
+  newest control day is not clean, and tests pin both exit codes, so the
+  command can gate CI rather than only print.
 - Promote the matrix past phase 0: once the gate is met, dispatch `Verify` with
   `publish: true`; the same input is the roll-forward every night after that.
   `pnpm smoke:gate --file data/smoke/controls.jsonl` prints the count locally.
