@@ -65,20 +65,30 @@ Partially implemented, tracked in
   A package that exports no root entry is probed through its first real
   subpath instead: the runner expands a directory-shaped `exports` pattern
   against the installed package and records the specifier in the artifact's
-  `target` field. `@kobalte/core@2.0.0-alpha.5` passes through
-  `@kobalte/core/accordion`; the root import fails on the alpha's packaging.
+  `target` field, and the folded record keeps it as `smokeTarget` so a package
+  page can show what was actually imported. `@kobalte/core@2.0.0-alpha.5` passes
+  through `@kobalte/core/accordion`; the root import fails on the alpha's
+  packaging. Once a pass is published, the package page lists the import, build
+  and types verdicts, when the cell finished, and the probed specifier.
 
   Control verdicts are durable. `smoke:report` writes them even when it discards
   a batch, a `history` job appends them to `data/smoke/controls.jsonl` on every
   run, and `smoke:status` plus [/health/](https://joeyhammoth.github.io/SolidGround/health/)
   report the clean-day streak against the two-week gate. Both the batch verdicts
-  and the fourteen-day trail are written to the workflow run's step summary.
+  and the fourteen-day trail are written to the workflow run's step summary. The
+  log keeps 180 days of raw verdicts; the history job then runs
+  `smoke:compact`, which replaces older results with one summary per month, so
+  the file stays bounded without forgetting which months were clean.
   `smoke:publish` itself refuses under fourteen clean days, so the gate is in
   the write path rather than in a comment.
   Plan: [`docs/design/smoke-verification-matrix.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/design/smoke-verification-matrix.md).
   Why each blocked package is blocked is generated from the dataset by
   `pnpm audit:blocked --data data` and checked for staleness by verify:
   [`docs/research/2026-11-blocked-packages.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/research/2026-11-blocked-packages.md).
+  The check runs in its own `audit` job: when the note drifts it opens or updates
+  an issue titled `docs: the blocked-package audit is stale`, fails itself, and
+  closes the issue once the note matches again. Keeping it out of `plan` means a
+  stale document cannot stop the control runs the gate depends on.
 
 ## Data layout
 
@@ -89,7 +99,7 @@ data/
 ├─ solid.json             # dist-tags and surface hashes
 ├─ events.ndjson          # one change per line, oldest data compacted
 ├─ smoke/
-│  └─ controls.jsonl      # append-only control verdicts for the audit trail
+│  └─ controls.jsonl      # control verdicts: 180 days raw, then monthly summaries
 └─ packages/
    ├─ @kobalte__core.json # scoped names use "__"
    └─ ...
@@ -155,6 +165,12 @@ record on its own.
   `Deploy site` (`workflow_dispatch`). A push made outside `collect.yml` does
   not trigger a redeploy by itself.
 - Inspect the smoke audit trail: `pnpm smoke:status --file data/smoke/controls.jsonl`.
+- Compact it by hand (verify does this after every append):
+  `pnpm smoke:compact --file data/smoke/controls.jsonl`; pass `--retention-days`
+  or `--now` to test a different window.
+- A red `blocked audit` job means the committed research note no longer matches
+  the dataset: run `pnpm audit:blocked --data data`, review and commit the diff.
+  The job closes its own issue on the next green run.
 - Promote the matrix past phase 0: once `/health/` shows fourteen clean control
   days, dispatch `Verify` with `publish: true`; the same input is the roll-forward
   every night after that.
