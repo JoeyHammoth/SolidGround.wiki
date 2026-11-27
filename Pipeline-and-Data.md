@@ -199,11 +199,16 @@ record on its own.
   without hard-coding the repository path. `pnpm check:live` fetches all six
   endpoints from the deployed site and validates each body (network; exits
   non-zero on drift), and `fixtures/live/controls.json` is a recorded deployed
-  answer that the offline suite validates, so refresh it after a control run.
+  answer that the offline suite validates. `pnpm smoke:fixture` regenerates it from
+  the control log using the endpoint's own builder. `main` requires a PR and two
+  checks, so a workflow cannot commit the refresh; `pnpm check:live --strict`
+  says when the PR is due.
   `/health/` links `controls.json` beside the grouped failures. The Verify
   workflow runs `pnpm check:live` on every scheduled run and owns one
-  `api: …` issue while it fails; `--strict` also fails when the recorded
-  fixture is behind the deployed `lastRun`.   Refreshing that fixture is a step
+  `api: …` issue while it fails;   `--strict` also fails when the recorded fixture is behind the deployed `lastRun`.
+  The header smoke badge carries the deployed API check in its tooltip, so a
+  drift is visible from any page; ADR 0006 records why `$schema` points at the
+  raw schema files rather than the `solid-ground.dev` `$id` values.   Refreshing that fixture is a step
   in the [Verify runbook](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/runbooks/verify.md).
   That job also writes `api-check.json` to the `data` branch and redeploys, and
   `/health/` reads it under **Deployed API**: pass or fail, when, how many
