@@ -29,19 +29,23 @@ Implemented:
   `meta.json` is older than 72 hours and closes it again when a fresh collect
   lands (runbook: `docs/runbooks/watchdog.md`).
 - **Change events** — each collect diffs every record against the edition already
-  published on `data` and appends to `events.ndjson`: a new package, a status
-  change, a Solid 2 version change, or an override that crossed its expiry.
-  Events older than twelve months are compacted into one `summary` per month.
-  They are published as `/changes/` (filters by transition and category),
-  `/feed.xml` (Atom) and `/api/v1/events.json`.
+  published on `data`, and `meta.json` against the previous edition, then appends
+  to `events.ndjson`: a new package, a status change, a Solid 2 version change,
+  an override that crossed its expiry, a Solid stable or `next` release, a rules
+  version change, or an anomaly hold appearing, changing or clearing. Every line
+  is validated against `change-event.schema.json`, so a malformed event fails the
+  run that produced it instead of vanishing from the feed. Events older than
+  twelve months are compacted into one `summary` per month. They are published as
+  `/changes/` (filters by transition and category), `/feed.xml` (Atom) and
+  `/api/v1/events.json`.
 - **Deploy from live data** — `deploy.yml` checks out `data` and builds from it,
   falling back to `fixtures/dataset` with a warning when the branch is
   unreadable. A collect that changes the dataset dispatches a redeploy.
 
 Not implemented yet, tracked as issues:
 
-- Sandboxed import/build/types verification.
-- Events for rules changes, Solid releases and anomaly holds (`meta.json` diffs).
+- Sandboxed import/build/types verification ([#4](https://github.com/JoeyHammoth/SolidGround/issues/4),
+  plan: [`docs/design/smoke-verification-matrix.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/design/smoke-verification-matrix.md)).
 
 ## Data layout
 
