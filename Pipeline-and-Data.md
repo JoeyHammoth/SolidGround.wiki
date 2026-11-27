@@ -60,12 +60,21 @@ Partially implemented, tracked in
   verification ages out with the policy's `smokeDays` window even when Solid
   stands still.
 
+  A package that exports no root entry is probed through its first real
+  subpath instead: the runner expands a directory-shaped `exports` pattern
+  against the installed package and records the specifier in the artifact's
+  `target` field. `@kobalte/core@2.0.0-alpha.5` passes through
+  `@kobalte/core/accordion`; the root import fails on the alpha's packaging.
+
   Control verdicts are durable. `smoke:report` writes them even when it discards
   a batch, a `history` job appends them to `data/smoke/controls.jsonl` on every
   run, and `smoke:status` plus [/health/](https://joeyhammoth.github.io/SolidGround/health/)
-  report the clean-day streak against the two-week gate. Publishing stays off
-  until that gate is met.
+  report the clean-day streak against the two-week gate. Both the batch verdicts
+  and the fourteen-day trail are written to the workflow run's step summary.
+  Publishing stays off until that gate is met.
   Plan: [`docs/design/smoke-verification-matrix.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/design/smoke-verification-matrix.md).
+  Why each blocked package is blocked:
+  [`docs/research/2026-11-blocked-packages.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/research/2026-11-blocked-packages.md).
 
 ## Data layout
 
