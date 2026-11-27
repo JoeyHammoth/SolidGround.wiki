@@ -48,11 +48,23 @@ Partially implemented, tracked in
 - Sandboxed import/build/types verification, phase 0. `verify.yml` plans a batch
   from the published edition (three packages plus both controls), runs one cell
   per job with Harden-Runner in `audit` mode, and `smoke:report` validates every
-  artifact. Two control fixtures run in every batch; if the known-bad control
-  imports, the batch is discarded and nothing is written. There is deliberately
-  no publish job yet, so a run can be read but cannot change a record. A pass
-  stamps `smokeAt` on the record, so verification ages out with the policy's
-  `smokeDays` window even when Solid stands still.
+  artifact. Two control fixtures run in every batch; if either control answers
+  wrongly, the batch is discarded and no record changes.
+
+  The write path exists but is manual: dispatch `Verify` with `publish: true`
+  and `smoke:publish` folds the batch into the records it names — `smoke`,
+  `smokeAt`, `verified`, `confidence`, the matching index rows and
+  `meta.lastSuccessfulVerify` — after re-checking the controls. A nightly run
+  cannot publish, and a pass only adds evidence: a failed build withholds
+  `verified` but never downgrades `status`. A pass stamps `smokeAt`, so
+  verification ages out with the policy's `smokeDays` window even when Solid
+  stands still.
+
+  Control verdicts are durable. `smoke:report` writes them even when it discards
+  a batch, a `history` job appends them to `data/smoke/controls.jsonl` on every
+  run, and `smoke:status` plus [/health/](https://joeyhammoth.github.io/SolidGround/health/)
+  report the clean-day streak against the two-week gate. Publishing stays off
+  until that gate is met.
   Plan: [`docs/design/smoke-verification-matrix.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/design/smoke-verification-matrix.md).
 
 ## Data layout
@@ -63,6 +75,8 @@ data/
 ├─ meta.json              # counts, versions, freshness, anomaly state
 ├─ solid.json             # dist-tags and surface hashes
 ├─ events.ndjson          # one change per line, oldest data compacted
+├─ smoke/
+│  └─ controls.jsonl      # append-only control verdicts for the audit trail
 └─ packages/
    ├─ @kobalte__core.json # scoped names use "__"
    └─ ...
@@ -99,7 +113,9 @@ record on its own.
 - Smoke tests are one package per ephemeral runner, `permissions: contents: read`,
   no secrets, `--ignore-scripts`, hard timeouts, JSON-only artifacts.
 - Egress is restricted with Harden-Runner (audit first, then block).
-- The publish job is the only writer, and only to the `data` branch.
+- Only two jobs write to `data`: collect's publish job, and the verify
+  matrix's publish (manual, no package code) and history (control log only)
+  jobs. They share a concurrency group so a push cannot race another.
 - Schema validation gates every stage boundary; an anomaly gate holds a run that
   would change more than 5% of statuses.
 
@@ -125,5 +141,9 @@ record on its own.
 - Roll back a bad dataset: revert the offending commit on `data`, then run
   `Deploy site` (`workflow_dispatch`). A push made outside `collect.yml` does
   not trigger a redeploy by itself.
+- Inspect the smoke audit trail: `pnpm smoke:status --file data/smoke/controls.jsonl`.
+- Promote the matrix past phase 0: once `/health/` shows fourteen clean control
+  days, dispatch `Verify` with `publish: true`; the same input is the roll-forward
+  every night after that.
 - Force a single-package refresh: `workflow_dispatch` with `packages: ["name"]`
   (once the pipeline workflows ship).
