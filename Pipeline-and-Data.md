@@ -202,7 +202,8 @@ record on its own.
   and `site/src/pages/api/v1` disagree. The table links `gate.schema.json` and
   `validation.schema.json`, tests validate the generated bodies against them
   (including a gate with no runs), and `pnpm smoke:status` uses the same grouped
-  failure rendering as the page.
+  failure rendering as the page. `smoke:status --json` emits that grouped report
+  for monitors, and `llms.txt` links both schemas.
 - Promote the matrix past phase 0: once the gate is met, dispatch `Verify` with
   `publish: true`; the same input is the roll-forward every night after that.
   `pnpm smoke:gate --file data/smoke/controls.jsonl` prints the count locally.
