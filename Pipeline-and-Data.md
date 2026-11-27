@@ -174,8 +174,11 @@ record on its own.
   the dataset: run `pnpm audit:blocked --data data`, review and commit the diff.
   The job syncs its issue through `pnpm audit:issue --stale|--clean` and closes
   it on the next green run; the create/comment/close branches are unit-tested.
-- Promote the matrix past phase 0: once `/health/` shows fourteen clean control
-  days, dispatch `Verify` with `publish: true`; the same input is the roll-forward
-  every night after that.
+- Promote the matrix past phase 0: once the gate is met, dispatch `Verify` with
+  `publish: true`; the same input is the roll-forward every night after that.
+  `pnpm smoke:gate --file data/smoke/controls.jsonl` prints the count locally.
+  The audit job runs it with `--notify`, which opens one reminder issue naming
+  the dispatch; the publish job closes that issue with `--close` after the
+  first batch is committed.
 - Force a single-package refresh: `workflow_dispatch` with `packages: ["name"]`
   (once the pipeline workflows ship).
