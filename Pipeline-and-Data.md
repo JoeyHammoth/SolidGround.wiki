@@ -42,10 +42,13 @@ Implemented:
   falling back to `fixtures/dataset` with a warning when the branch is
   unreadable. A collect that changes the dataset dispatches a redeploy.
 
-Not implemented yet, tracked as issues:
+Partially implemented, tracked in
+[#4](https://github.com/JoeyHammoth/SolidGround/issues/4):
 
-- Sandboxed import/build/types verification ([#4](https://github.com/JoeyHammoth/SolidGround/issues/4),
-  plan: [`docs/design/smoke-verification-matrix.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/design/smoke-verification-matrix.md)).
+- Sandboxed import/build/types verification. `smoke-result.schema.json` and the
+  pure `@solid-ground/smoke` planner and fold exist; the sandbox runner, the
+  control fixtures and `verify.yml` do not yet.
+  Plan: [`docs/design/smoke-verification-matrix.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/design/smoke-verification-matrix.md).
 
 ## Data layout
 
