@@ -203,8 +203,12 @@ record on its own.
   `/health/` links `controls.json` beside the grouped failures. The Verify
   workflow runs `pnpm check:live` on every scheduled run and owns one
   `api: …` issue while it fails; `--strict` also fails when the recorded
-  fixture is behind the deployed `lastRun`. Refreshing that fixture is a step
+  fixture is behind the deployed `lastRun`.   Refreshing that fixture is a step
   in the [Verify runbook](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/runbooks/verify.md).
+  That job also writes `api-check.json` to the `data` branch and redeploys, and
+  `/health/` reads it under **Deployed API**: pass or fail, when, how many
+  endpoints answered and the problems behind a failure. A failed check is
+  recorded there too, so the page cannot hide one behind the issue.
 - `/llms.txt` is generated at build rather than copied from `public/`, so its
   Publish gate section carries the current streak, remaining days, last control
   run and validation result. `/health/` draws the last fourteen control days as
