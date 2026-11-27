@@ -45,9 +45,14 @@ Implemented:
 Partially implemented, tracked in
 [#4](https://github.com/JoeyHammoth/SolidGround/issues/4):
 
-- Sandboxed import/build/types verification. `smoke-result.schema.json` and the
-  pure `@solid-ground/smoke` planner and fold exist; the sandbox runner, the
-  control fixtures and `verify.yml` do not yet.
+- Sandboxed import/build/types verification, phase 0. `verify.yml` plans a batch
+  from the published edition (three packages plus both controls), runs one cell
+  per job with Harden-Runner in `audit` mode, and `smoke:report` validates every
+  artifact. Two control fixtures run in every batch; if the known-bad control
+  imports, the batch is discarded and nothing is written. There is deliberately
+  no publish job yet, so a run can be read but cannot change a record. A pass
+  stamps `smokeAt` on the record, so verification ages out with the policy's
+  `smokeDays` window even when Solid stands still.
   Plan: [`docs/design/smoke-verification-matrix.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/design/smoke-verification-matrix.md).
 
 ## Data layout
