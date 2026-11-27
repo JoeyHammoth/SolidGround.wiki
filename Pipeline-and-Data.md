@@ -46,16 +46,18 @@ Partially implemented, tracked in
 [#4](https://github.com/JoeyHammoth/SolidGround/issues/4):
 
 - Sandboxed import/build/types verification, phase 0. `verify.yml` plans a batch
-  from the published edition (three packages plus both controls), runs one cell
+  from the published edition (three packages plus the controls), runs one cell
   per job with Harden-Runner in `audit` mode, and `smoke:report` validates every
-  artifact. Two control fixtures run in every batch; if either control answers
+  artifact. Three control fixtures run in every batch, including one with no
+  root export that must pass through its subpath; if any control answers
   wrongly, the batch is discarded and no record changes.
 
   The write path exists but is manual: dispatch `Verify` with `publish: true`
   and `smoke:publish` folds the batch into the records it names — `smoke`,
   `smokeAt`, `verified`, `confidence`, the matching index rows and
-  `meta.lastSuccessfulVerify` — after re-checking the controls. A nightly run
-  cannot publish, and a pass only adds evidence: a failed build withholds
+  `meta.lastSuccessfulVerify` — after re-checking the controls and refusing
+  until the log holds fourteen clean days. A nightly run cannot publish, and a
+  pass only adds evidence: a failed build withholds
   `verified` but never downgrades `status`. A pass stamps `smokeAt`, so
   verification ages out with the policy's `smokeDays` window even when Solid
   stands still.
@@ -71,9 +73,11 @@ Partially implemented, tracked in
   run, and `smoke:status` plus [/health/](https://joeyhammoth.github.io/SolidGround/health/)
   report the clean-day streak against the two-week gate. Both the batch verdicts
   and the fourteen-day trail are written to the workflow run's step summary.
-  Publishing stays off until that gate is met.
+  `smoke:publish` itself refuses under fourteen clean days, so the gate is in
+  the write path rather than in a comment.
   Plan: [`docs/design/smoke-verification-matrix.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/design/smoke-verification-matrix.md).
-  Why each blocked package is blocked:
+  Why each blocked package is blocked is generated from the dataset by
+  `pnpm audit:blocked --data data` and checked for staleness by verify:
   [`docs/research/2026-11-blocked-packages.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/research/2026-11-blocked-packages.md).
 
 ## Data layout
