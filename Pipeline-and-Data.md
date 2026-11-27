@@ -196,7 +196,11 @@ record on its own.
   fields when a build has none; its `targets` are dataset labels (`data`), not
   runner checkout paths. Each response carries a `$schema` field pointing at its
   schema in `packages/schema/schemas/`, so a consumer can validate a payload
-  without hard-coding the repository path.
+  without hard-coding the repository path. `pnpm check:live` fetches all six
+  endpoints from the deployed site and validates each body (network; exits
+  non-zero on drift), and `fixtures/live/controls.json` is a recorded deployed
+  answer that the offline suite validates, so refresh it after a control run.
+  `/health/` links `controls.json` beside the grouped failures.
 - `/llms.txt` is generated at build rather than copied from `public/`, so its
   Publish gate section carries the current streak, remaining days, last control
   run and validation result. `/health/` draws the last fourteen control days as
