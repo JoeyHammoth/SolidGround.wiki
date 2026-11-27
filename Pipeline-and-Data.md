@@ -70,13 +70,14 @@ Partially implemented, tracked in
   through `@kobalte/core/accordion`; the root import fails on the alpha's
   packaging. Once a pass is published, the package page lists the import, build
   and types verdicts, when the cell finished, and the probed specifier; the home
-  table's "Probed" column and the `smokeTarget` field on `index.json` rows show
-  the same thing without opening the package.
+  table's "Probed" column and the `smokeTarget` and `smokeAt` fields on
+  `index.json` rows show the same thing without opening the package.
 
   Control verdicts are durable. `smoke:report` writes them even when it discards
   a batch, a `history` job appends them to `data/smoke/controls.jsonl` on every
-  run, and `smoke:status` plus [/health/](https://joeyhammoth.github.io/SolidGround/health/)
-  report the clean-day streak against the two-week gate. Both the batch verdicts
+  run, and `smoke:status` plus the home page and
+  [/health/](https://joeyhammoth.github.io/SolidGround/health/) report the
+  clean-day streak and how many days remain against the two-week gate. Both the batch verdicts
   and the fourteen-day trail are written to the workflow run's step summary. The
   log keeps 180 days of raw verdicts; the history job then runs
   `smoke:compact`, which replaces older results with one summary per month, so
@@ -96,7 +97,7 @@ Partially implemented, tracked in
 
 ```text
 data/
-├─ index.json             # compact rows for the table, CLI and search
+├─ index.json             # compact rows for the table, CLI and search (schema-validated)
 ├─ meta.json              # counts, versions, freshness, anomaly state
 ├─ solid.json             # dist-tags and surface hashes
 ├─ events.ndjson          # one change per line, oldest data compacted
@@ -174,7 +175,8 @@ record on its own.
   the dataset: run `pnpm audit:blocked --data data`, review and commit the diff.
   The job syncs its issue through `pnpm audit:issue --stale|--clean` and closes
   it on the next green run; the create/comment/close branches are unit-tested.
-- `/health/` counts the clean days still needed before the publish gate opens.
+- The home page and `/health/` count the clean days still needed before the
+  publish gate opens.
 - Promote the matrix past phase 0: once the gate is met, dispatch `Verify` with
   `publish: true`; the same input is the roll-forward every night after that.
   `pnpm smoke:gate --file data/smoke/controls.jsonl` prints the count locally.
