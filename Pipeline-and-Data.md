@@ -183,8 +183,13 @@ record on its own.
 - The home page and `/health/` count the clean days still needed before the
   publish gate opens; `pnpm smoke:gate --json` gives the same state to a monitor.
 - `/health/` also reports build-time dataset consistency (records vs index vs
-  meta, control days), while the deploy still runs the full schema validation
-  before the build.
+  meta, control days) and the deploy-recorded full schema result (timestamp,
+  target and problem count). The deploy writes that summary from
+  `pnpm validate --json` before building, outside the scanned tree so the
+  summary never validates itself.
+- `/api/v1/gate.json` publishes the same gate state (`streak`, `required`,
+  `remaining`, `ready`, `lastRun`) for monitors, and `/health/` links it beside
+  `meta.json` and `solid.json`.
 - Promote the matrix past phase 0: once the gate is met, dispatch `Verify` with
   `publish: true`; the same input is the roll-forward every night after that.
   `pnpm smoke:gate --file data/smoke/controls.jsonl` prints the count locally.
