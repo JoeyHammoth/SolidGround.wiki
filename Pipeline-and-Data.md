@@ -196,9 +196,12 @@ record on its own.
   Publish gate section carries the current streak, remaining days, last control
   run and validation result. `/health/` draws the last fourteen control days as
   a clean/failed timeline with a legend and per-cell date/state/run labels, plus
-  a collapsible list of the individual control failures behind each failed day.
+  a collapsible list of the individual control failures behind each failed day,
+  grouped by control id, with the failure count on the cell itself.
   The footer links `llms.txt`, and a test fails when the README JSON API table
-  and `site/src/pages/api/v1` disagree.
+  and `site/src/pages/api/v1` disagree. `gate.schema.json` and
+  `validation.schema.json` define those two responses, and tests validate the
+  generated bodies against them.
 - Promote the matrix past phase 0: once the gate is met, dispatch `Verify` with
   `publish: true`; the same input is the roll-forward every night after that.
   `pnpm smoke:gate --file data/smoke/controls.jsonl` prints the count locally.
