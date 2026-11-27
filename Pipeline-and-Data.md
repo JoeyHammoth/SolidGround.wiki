@@ -78,11 +78,14 @@ Partially implemented, tracked in
   run, and `smoke:status` plus the home page and
   [/health/](https://joeyhammoth.github.io/SolidGround/health/) report the
   clean-day streak and how many days remain against the two-week gate. Every
-  page header carries a `Smoke gate 0/14` badge linking to that trail. Both the batch verdicts
+  page header carries a `Smoke gate 0/14` badge linking to that trail, amber
+  while waiting and green once the gate is met. Both the batch verdicts
   and the fourteen-day trail are written to the workflow run's step summary. The
   log keeps 180 days of raw verdicts; the history job then runs
   `smoke:compact`, which replaces older results with one summary per month, so
-  the file stays bounded without forgetting which months were clean.
+  the file stays bounded without forgetting which months were clean. Every line
+  of the log is schema-validated, and the audit job runs `pnpm validate data` on
+  each scheduled run so drift cannot sit between publishes.
   `smoke:publish` itself refuses under fourteen clean days, so the gate is in
   the write path rather than in a comment.
   Plan: [`docs/design/smoke-verification-matrix.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/design/smoke-verification-matrix.md).
