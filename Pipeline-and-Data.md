@@ -77,7 +77,8 @@ Partially implemented, tracked in
   a batch, a `history` job appends them to `data/smoke/controls.jsonl` on every
   run, and `smoke:status` plus the home page and
   [/health/](https://joeyhammoth.github.io/SolidGround/health/) report the
-  clean-day streak and how many days remain against the two-week gate. Both the batch verdicts
+  clean-day streak and how many days remain against the two-week gate. Every
+  page header carries a `Smoke gate 0/14` badge linking to that trail. Both the batch verdicts
   and the fourteen-day trail are written to the workflow run's step summary. The
   log keeps 180 days of raw verdicts; the history job then runs
   `smoke:compact`, which replaces older results with one summary per month, so
@@ -97,7 +98,8 @@ Partially implemented, tracked in
 
 ```text
 data/
-├─ index.json             # compact rows for the table, CLI and search (schema-validated)
+├─ index.json             # compact rows for the table, CLI and search
+                         # index.json, meta.json and solid.json are schema-validated
 ├─ meta.json              # counts, versions, freshness, anomaly state
 ├─ solid.json             # dist-tags and surface hashes
 ├─ events.ndjson          # one change per line, oldest data compacted
