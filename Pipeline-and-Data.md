@@ -200,7 +200,11 @@ record on its own.
   endpoints from the deployed site and validates each body (network; exits
   non-zero on drift), and `fixtures/live/controls.json` is a recorded deployed
   answer that the offline suite validates, so refresh it after a control run.
-  `/health/` links `controls.json` beside the grouped failures.
+  `/health/` links `controls.json` beside the grouped failures. The Verify
+  workflow runs `pnpm check:live` on every scheduled run and owns one
+  `api: …` issue while it fails; `--strict` also fails when the recorded
+  fixture is behind the deployed `lastRun`. Refreshing that fixture is a step
+  in the [Verify runbook](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/runbooks/verify.md).
 - `/llms.txt` is generated at build rather than copied from `public/`, so its
   Publish gate section carries the current streak, remaining days, last control
   run and validation result. `/health/` draws the last fourteen control days as
