@@ -181,7 +181,10 @@ record on its own.
   The job syncs its issue through `pnpm audit:issue --stale|--clean` and closes
   it on the next green run; the create/comment/close branches are unit-tested.
 - The home page and `/health/` count the clean days still needed before the
-  publish gate opens.
+  publish gate opens; `pnpm smoke:gate --json` gives the same state to a monitor.
+- `/health/` also reports build-time dataset consistency (records vs index vs
+  meta, control days), while the deploy still runs the full schema validation
+  before the build.
 - Promote the matrix past phase 0: once the gate is met, dispatch `Verify` with
   `publish: true`; the same input is the roll-forward every night after that.
   `pnpm smoke:gate --file data/smoke/controls.jsonl` prints the count locally.
