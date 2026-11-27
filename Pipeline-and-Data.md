@@ -191,11 +191,12 @@ record on its own.
   `remaining`, `ready`, `lastRun`) for monitors, and `/health/` links it beside
   `meta.json` and `solid.json`. `/api/v1/validation.json` publishes the recorded
   schema summary, returning `recorded: false` with null fields when a build has
-  none.
+  none; its `targets` are dataset labels (`data`), not runner checkout paths.
 - `/llms.txt` is generated at build rather than copied from `public/`, so its
   Publish gate section carries the current streak, remaining days, last control
   run and validation result. `/health/` draws the last fourteen control days as
-  a clean/failed timeline instead of a list.
+  a clean/failed timeline with a legend and per-cell date/state/run labels, and
+  the footer links `llms.txt`.
 - Promote the matrix past phase 0: once the gate is met, dispatch `Verify` with
   `publish: true`; the same input is the roll-forward every night after that.
   `pnpm smoke:gate --file data/smoke/controls.jsonl` prints the count locally.
