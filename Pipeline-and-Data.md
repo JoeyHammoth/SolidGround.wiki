@@ -174,6 +174,7 @@ record on its own.
   the dataset: run `pnpm audit:blocked --data data`, review and commit the diff.
   The job syncs its issue through `pnpm audit:issue --stale|--clean` and closes
   it on the next green run; the create/comment/close branches are unit-tested.
+- `/health/` counts the clean days still needed before the publish gate opens.
 - Promote the matrix past phase 0: once the gate is met, dispatch `Verify` with
   `publish: true`; the same input is the roll-forward every night after that.
   `pnpm smoke:gate --file data/smoke/controls.jsonl` prints the count locally.
