@@ -192,6 +192,9 @@ record on its own.
   lastRun } | null` from the recorded API check, so a monitor can see that the
   count comes from a recording that may trail the deployed answer. The field is
   optional in the schema, so a payload built before it existed still validates.
+  Only those two fields are published: the refresh outcome and the blocker
+  issue stay in `api-check.json`, whose own schema `pnpm validate` checks, so a
+  malformed record fails the deploy rather than rendering an unknown state.
   `/health/` links `gate.json` beside `meta.json` and `solid.json`. `/api/v1/controls.json` publishes the audit
   trail itself: the gate numbers plus one entry per UTC day with `runs`,
   `failures` and failures grouped by control id. `/api/v1/validation.json`
@@ -215,7 +218,9 @@ record on its own.
   with no change adds nothing. Only a
   larger lag, or a recorded day that no longer matches the deployed answer,
   prints a `warn`; `pnpm check:live --strict` fails on either, which is how a
-  maintainer asks whether the recording is current.
+  maintainer asks whether the recording is current. The scheduled job records
+  the verdict and then goes red once the recording is more than one batch
+  behind, so that state cannot sit unnoticed.
   `/health/` links `controls.json` beside the grouped failures. The Verify
   workflow runs `pnpm check:live` on every scheduled run and owns one
   `api: …` issue while it fails.
@@ -233,9 +238,10 @@ record on its own.
   `fixtures/live/controls.json` is current, one batch behind or more than one
   batch behind, and a refresh the workflow token may not open owns a
   `ci: …` issue naming the Actions setting it needs. The record also says what
-  that run did — current, opened, blocked or skipped — so the page links the
-  issue when the refresh was blocked instead of promising a pull request, and
-  `/llms.txt` follows the same wording. The recorded-answer test
+  that run did — current, opened, blocked or skipped — so the page links that
+  issue by number when the refresh was blocked instead of promising a pull
+  request, and `/llms.txt` follows the same wording. The number is reported by
+  `pnpm run automation:issue --github-output` and stored as `fixture.issue`. The recorded-answer test
   derives `streak` and `lastRun` from the recorded days instead of pinning
   them, so a refresh pull request can pass CI; the pinned values failed the
   suite on every refresh, which blocked the merge independently of the token.
