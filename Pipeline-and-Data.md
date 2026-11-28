@@ -244,7 +244,7 @@ record on its own.
   `pnpm run automation:issue --github-output` and stored as `fixture.issue`.
   `/api/v1/api-check.json` publishes that record itself under
   `api-check.schema.json` — outcome, endpoint count, problems, fixture verdict
-  and blocker issue — and answers 404 until a run records one, because the
+  and blocker issue — and an edition with no recorded check publishes an `error` body, because the
   schema describes a check that happened. The recorded-answer test
   derives `streak` and `lastRun` from the recorded days instead of pinning
   them, so a refresh pull request can pass CI; the pinned values failed the
