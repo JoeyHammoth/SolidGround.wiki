@@ -219,8 +219,9 @@ record on its own.
   `/health/` links `controls.json` beside the grouped failures. The Verify
   workflow runs `pnpm check:live` on every scheduled run and owns one
   `api: …` issue while it fails.
-  The header smoke badge carries the deployed API check in its tooltip, so a
-  drift is visible from any page; ADR 0006 records why `$schema` points at the
+  The header smoke badge carries the deployed API check and the recorded
+  fixture's lag — including a blocked refresh — in its tooltip, so a drift is
+  visible from any page; ADR 0006 records why `$schema` points at the
   raw schema files rather than the `solid-ground.dev` `$id` values. The refresh
   pull request and the two repository settings it needs are described in the
   [Verify runbook](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/runbooks/verify.md).
@@ -231,7 +232,10 @@ record on its own.
   file records the fixture verdict, so the page also says whether
   `fixtures/live/controls.json` is current, one batch behind or more than one
   batch behind, and a refresh the workflow token may not open owns a
-  `ci: …` issue naming the Actions setting it needs. The recorded-answer test
+  `ci: …` issue naming the Actions setting it needs. The record also says what
+  that run did — current, opened, blocked or skipped — so the page links the
+  issue when the refresh was blocked instead of promising a pull request, and
+  `/llms.txt` follows the same wording. The recorded-answer test
   derives `streak` and `lastRun` from the recorded days instead of pinning
   them, so a refresh pull request can pass CI; the pinned values failed the
   suite on every refresh, which blocked the merge independently of the token.
