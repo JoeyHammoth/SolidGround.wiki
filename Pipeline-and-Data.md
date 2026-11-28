@@ -242,7 +242,10 @@ record on its own.
   issue by number when the refresh was blocked instead of promising a pull
   request, and `/llms.txt` follows the same wording. The number is reported by
   `pnpm run automation:issue --github-output` and stored as `fixture.issue`.
-  `/api/v1/api-check.json` publishes that record itself under
+  `/health/` also shows the record's age and warns once it is older
+  than 26 hours, and `pnpm check:live` fails the same window, so a recorder
+  that stopped writing is visible from outside. `/api/v1/api-check.json`
+  publishes that record itself under
   `api-check.schema.json` — outcome, endpoint count, problems, fixture verdict
   and blocker issue — and an edition with no recorded check publishes an `error` body, because the
   schema describes a check that happened. The recorded-answer test
