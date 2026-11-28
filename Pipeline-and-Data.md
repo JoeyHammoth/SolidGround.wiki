@@ -202,7 +202,7 @@ record on its own.
   fields when a build has none; its `targets` are dataset labels (`data`), not
   runner checkout paths. Each response carries a `$schema` field pointing at its
   schema in `packages/schema/schemas/`, so a consumer can validate a payload
-  without hard-coding the repository path. `pnpm check:live` fetches all six
+  without hard-coding the repository path. `pnpm check:live` fetches all seven
   endpoints from the deployed site and validates each body (network; exits
   non-zero on drift), and `fixtures/live/controls.json` is a recorded deployed
   answer that the offline suite validates. `pnpm smoke:fixture` regenerates it
@@ -241,7 +241,11 @@ record on its own.
   that run did — current, opened, blocked or skipped — so the page links that
   issue by number when the refresh was blocked instead of promising a pull
   request, and `/llms.txt` follows the same wording. The number is reported by
-  `pnpm run automation:issue --github-output` and stored as `fixture.issue`. The recorded-answer test
+  `pnpm run automation:issue --github-output` and stored as `fixture.issue`.
+  `/api/v1/api-check.json` publishes that record itself under
+  `api-check.schema.json` — outcome, endpoint count, problems, fixture verdict
+  and blocker issue — and answers 404 until a run records one, because the
+  schema describes a check that happened. The recorded-answer test
   derives `streak` and `lastRun` from the recorded days instead of pinning
   them, so a refresh pull request can pass CI; the pinned values failed the
   suite on every refresh, which blocked the merge independently of the token.
