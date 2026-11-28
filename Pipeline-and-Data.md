@@ -218,7 +218,11 @@ record on its own.
   That job also writes `api-check.json` to the `data` branch and redeploys, and
   `/health/` reads it under **Deployed API**: pass or fail, when, how many
   endpoints answered and the problems behind a failure. A failed check is
-  recorded there too, so the page cannot hide one behind the issue.
+  recorded there too, so the page cannot hide one behind the issue. The same
+  file records the fixture verdict, so the page also says whether
+  `fixtures/live/controls.json` is current, one batch behind or more than one
+  batch behind, and a refresh the workflow token may not open owns a
+  `ci: …` issue naming the Actions setting it needs.
 - `/llms.txt` is generated at build rather than copied from `public/`, so its
   Publish gate section carries the current streak, remaining days, last control
   run and validation result. `/health/` draws the last fourteen control days as
