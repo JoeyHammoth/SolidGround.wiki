@@ -222,10 +222,15 @@ record on its own.
   file records the fixture verdict, so the page also says whether
   `fixtures/live/controls.json` is current, one batch behind or more than one
   batch behind, and a refresh the workflow token may not open owns a
-  `ci: …` issue naming the Actions setting it needs.
+  `ci: …` issue naming the Actions setting it needs. The recorded-answer test
+  derives `streak` and `lastRun` from the recorded days instead of pinning
+  them, so a refresh pull request can pass CI; the pinned values failed the
+  suite on every refresh, which blocked the merge independently of the token.
 - `/llms.txt` is generated at build rather than copied from `public/`, so its
   Publish gate section carries the current streak, remaining days, last control
-  run and validation result. `/health/` draws the last fourteen control days as
+  run and validation result, plus the recorded fixture's state and last run, so
+  a reader can tell that the count comes from a recording that may trail
+  `/api/v1/controls.json`. `/health/` draws the last fourteen control days as
   a clean/failed timeline with a legend and per-cell date/state/run labels, plus
   a collapsible list of the individual control failures behind each failed day,
   grouped by control id, with the failure count on the cell itself.
