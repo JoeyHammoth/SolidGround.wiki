@@ -188,8 +188,11 @@ record on its own.
   `pnpm validate --json` before building, outside the scanned tree so the
   summary never validates itself.
 - `/api/v1/gate.json` publishes the same gate state (`streak`, `required`,
-  `remaining`, `ready`, `lastRun`) for monitors, and `/health/` links it beside
-  `meta.json` and `solid.json`. `/api/v1/controls.json` publishes the audit
+  `remaining`, `ready`, `lastRun`) for monitors, plus `fixture: { status,
+  lastRun } | null` from the recorded API check, so a monitor can see that the
+  count comes from a recording that may trail the deployed answer. The field is
+  optional in the schema, so a payload built before it existed still validates.
+  `/health/` links `gate.json` beside `meta.json` and `solid.json`. `/api/v1/controls.json` publishes the audit
   trail itself: the gate numbers plus one entry per UTC day with `runs`,
   `failures` and failures grouped by control id. `/api/v1/validation.json`
   publishes the recorded schema summary, returning `recorded: false` with null
@@ -203,7 +206,13 @@ record on its own.
   from the control log using the endpoint's own builder. A fixture one batch
   behind is the normal state between merges: `pnpm check:live` prints a `note`
   and the scheduled job keeps one pull request from `automation/api-fixture`
-  current, because `main` takes changes only through a pull request. Only a
+  current, because `main` takes changes only through a pull request. When the
+  repository cannot grant Actions the permission to open that pull request, a
+  `FIXTURE_REFRESH_TOKEN` secret (fine-grained, this repository, contents,
+  pull requests and issues write) lets the step push and open it as its owner;
+  without the secret it uses the workflow token. A blocked refresh comments on
+  its `ci: …` issue once per fixture state rather than once per run, so a night
+  with no change adds nothing. Only a
   larger lag, or a recorded day that no longer matches the deployed answer,
   prints a `warn`; `pnpm check:live --strict` fails on either, which is how a
   maintainer asks whether the recording is current.
