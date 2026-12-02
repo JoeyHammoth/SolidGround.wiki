@@ -180,6 +180,9 @@ record on its own.
   the dataset: run `pnpm audit:blocked --data data`, review and commit the diff.
   The job syncs its issue through `pnpm audit:issue --stale|--clean` and closes
   it on the next green run; the create/comment/close branches are unit-tested.
+  It goes red only when the stale state is new to that issue — created, or a
+  changed comment — so a state the issue already records leaves the run green;
+  the issue is the durable record, the red run marks news rather than existence.
 - The home page and `/health/` count the clean days still needed before the
   publish gate opens; `pnpm smoke:gate --json` gives the same state to a monitor.
 - `/health/` also reports build-time dataset consistency (records vs index vs
@@ -225,7 +228,10 @@ record on its own.
   behind, so that state cannot sit unnoticed.
   `/health/` links `controls.json` beside the grouped failures. The Verify
   workflow runs `pnpm check:live` on every scheduled run and owns one
-  `api: …` issue while it fails.
+  `api: …` issue while it fails. The check also compares `fixture.checkedAt` in
+  `gate.json` with `checkedAt` in `api-check.json`: both are static files from
+  one build, so a deploy that served them out of step fails instead of letting
+  the gate's verdict look newer than the recorded check behind it.
   The header smoke badge carries the deployed API check, that check's age and
   the recorded fixture's lag — including a blocked refresh — in its tooltip, so
   a drift, or a recorder that went quiet, is visible from any page; the badge
