@@ -226,9 +226,11 @@ record on its own.
   `/health/` links `controls.json` beside the grouped failures. The Verify
   workflow runs `pnpm check:live` on every scheduled run and owns one
   `api: …` issue while it fails.
-  The header smoke badge carries the deployed API check and the recorded
-  fixture's lag — including a blocked refresh — in its tooltip, so a drift is
-  visible from any page; ADR 0006 records why `$schema` points at the
+  The header smoke badge carries the deployed API check, that check's age and
+  the recorded fixture's lag — including a blocked refresh — in its tooltip, so
+  a drift, or a recorder that went quiet, is visible from any page; the badge
+  uses the same 26-hour window as `/health/` and `/llms.txt`, so the three
+  cannot disagree. ADR 0006 records why `$schema` points at the
   raw schema files rather than the `solid-ground.dev` `$id` values. The refresh
   pull request and the two repository settings it needs are described in the
   [Verify runbook](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/runbooks/verify.md).
