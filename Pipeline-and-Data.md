@@ -189,12 +189,14 @@ record on its own.
   summary never validates itself.
 - `/api/v1/gate.json` publishes the same gate state (`streak`, `required`,
   `remaining`, `ready`, `lastRun`) for monitors, plus `fixture: { status,
-  lastRun } | null` from the recorded API check, so a monitor can see that the
-  count comes from a recording that may trail the deployed answer. The field is
-  optional in the schema, so a payload built before it existed still validates.
-  Only those two fields are published: the refresh outcome and the blocker
-  issue stay in `api-check.json`, whose own schema `pnpm validate` checks, so a
-  malformed record fails the deploy rather than rendering an unknown state.
+  lastRun, checkedAt } | null` from the recorded API check, so a monitor can
+  see that the count comes from a recording that may trail the deployed answer,
+  and how old that recording is. The field is optional in the schema, so a
+  payload built before it existed still validates, and `checkedAt` is optional
+  inside it for the same reason. Only those three fields are published: the
+  refresh outcome and the blocker issue stay in `api-check.json`, whose own
+  schema `pnpm validate` checks, so a malformed record fails the deploy rather
+  than rendering an unknown state.
   `/health/` links `gate.json` beside `meta.json` and `solid.json`. `/api/v1/controls.json` publishes the audit
   trail itself: the gate numbers plus one entry per UTC day with `runs`,
   `failures` and failures grouped by control id. `/api/v1/validation.json`
@@ -244,7 +246,12 @@ record on its own.
   `pnpm run automation:issue --github-output` and stored as `fixture.issue`.
   `/health/` also shows the record's age and warns once it is older
   than 26 hours, and `pnpm check:live` fails the same window, so a recorder
-  that stopped writing is visible from outside. `/api/v1/api-check.json`
+  that stopped writing is visible from outside. `/llms.txt` names the check's
+  time and age with the same warning, and `gate.json` publishes the timestamp,
+  so a reader or monitor that never opens the page can notice. A test builds
+  the site from a dataset whose recorded check is three days old and asserts
+  the banner in the published HTML, not only the helper that decides it.
+  `/api/v1/api-check.json`
   publishes that record itself under
   `api-check.schema.json` — outcome, endpoint count, problems, fixture verdict
   and blocker issue — and an edition with no recorded check publishes an `error` body, because the
@@ -254,9 +261,10 @@ record on its own.
   suite on every refresh, which blocked the merge independently of the token.
 - `/llms.txt` is generated at build rather than copied from `public/`, so its
   Publish gate section carries the current streak, remaining days, last control
-  run and validation result, plus the recorded fixture's state and last run, so
-  a reader can tell that the count comes from a recording that may trail
-  `/api/v1/controls.json`. `/health/` draws the last fourteen control days as
+  run and validation result, plus the recorded fixture's state and last run,
+  and the recorded API check's time and age with a warning past 26 hours, so a
+  reader can tell that the count comes from a recording that may trail
+  `/api/v1/controls.json` and that the recorder itself may have stopped. `/health/` draws the last fourteen control days as
   a clean/failed timeline with a legend and per-cell date/state/run labels, plus
   a collapsible list of the individual control failures behind each failed day,
   grouped by control id, with the failure count on the cell itself.
