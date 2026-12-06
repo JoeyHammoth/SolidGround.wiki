@@ -36,12 +36,15 @@ Implemented:
   the comparison matches again (runbook: `docs/runbooks/rules-drift.md`).
 - **Canary** — `canary.yml` runs daily (05:40 UTC) against the `solid-js@next`
   tag only, with no controls, and writes `smoke/canary.json` on `data`.
-  `/api/v1/canary.json` publishes the latest cell per package and `/health/`
-  shows the pass count and timestamp. It is advisory: it never changes a
-  status or withdraws `verified`. A `next` tag that is not newer than stable
-  plans no cells, so npm leaving `2.0.0-rc.23` on `next` beside `2.0.4` cannot
-  publish old prerelease failures as news; the first dispatch planned zero
-  cells for that reason (runbook: `docs/runbooks/canary.md`).
+  `/api/v1/canary.json` publishes the latest cell per package, `/health/` shows
+  the pass count and channel age, and each package page shows its own cell under
+  "Next channel". It is advisory: it never changes a status or withdraws
+  `verified`. A channel or cell older than 48 hours is marked stale, because the
+  channel keeps the previous result when a batch loses an artifact; an old cell
+  must not read as a pass. A `next` tag that is not newer than stable plans no
+  cells, so npm leaving `2.0.0-rc.23` on `next` beside `2.0.4` cannot publish
+  old prerelease failures as news; the first dispatch planned zero cells for
+  that reason (runbook: `docs/runbooks/canary.md`).
 - **Change events** — each collect diffs every record against the edition already
   published on `data`, and `meta.json` against the previous edition, then appends
   to `events.ndjson`: a new package, a status change, a Solid 2 version change,
