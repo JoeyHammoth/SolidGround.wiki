@@ -175,6 +175,9 @@ record on its own.
   comment, and `Workflow lint` runs actionlint when a workflow changes. A test
   rejects a tag pin: these jobs run with repository credentials, so a moved tag
   would be a supply-chain change.
+- The CLI publish path is manual-only, defaults to a dry run, waits on the
+  protected `npm` environment, and refuses the package until #127 settles its
+  scope and build.
 - Only two jobs write to `data`: collect's publish job, and the verify
   matrix's publish (manual, no package code) and history (control log only)
   jobs. They share a concurrency group so a push cannot race another.
