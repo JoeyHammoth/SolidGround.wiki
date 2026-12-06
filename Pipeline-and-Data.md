@@ -227,8 +227,12 @@ record on its own.
   the verdict and then goes red once the recording is more than one batch
   behind, so that state cannot sit unnoticed.
   `/health/` links `controls.json` beside the grouped failures. The Verify
-  workflow runs `pnpm check:live` on every scheduled run and owns one
-  `api: …` issue while it fails. The check also compares `fixture.checkedAt` in
+  workflow runs `pnpm check:live` on every scheduled run and keeps two
+  lifecycles: drift in a published document owns `api: the deployed JSON no
+  longer matches its schemas`, while a record older than the 26-hour window
+  owns `api: the recorded deployed-API check is stale`. The second reddens the
+  run only when its state is new to that issue, so a single late scheduled run
+  does not fail the night, and neither title claims more than what failed. The check also compares `fixture.checkedAt` in
   `gate.json` with `checkedAt` in `api-check.json`: both are static files from
   one build, so a deploy that served them out of step fails instead of letting
   the gate's verdict look newer than the recorded check behind it.
