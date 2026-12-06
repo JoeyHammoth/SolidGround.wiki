@@ -175,10 +175,12 @@ record on its own.
   comment, and `Workflow lint` runs actionlint when a workflow changes. A test
   rejects a tag pin: these jobs run with repository credentials, so a moved tag
   would be a supply-chain change.
-- The CLI publish path is manual-only, defaults to a dry run, waits on the
-  protected `npm` environment, and refuses the package until #127 settles its
-  scope, name and owner. The CLI itself bundles to one `dist/index.js` with no
-  runtime dependencies, and CI installs and runs the packed tarball.
+- The CLI release decision is ADR 0007: `@solid-ground/cli`, owned by
+  JoeyHammoth, first version 0.1.0. The package bundles to one `dist/index.js`
+  with a dataset snapshot and no runtime dependencies; CI installs and runs the
+  packed tarball. Publishing is manual-only, defaults to a dry run, runs from
+  `main`, and waits on the protected `npm` environment plus an npm organisation
+  and `NPM_TOKEN`.
 - Only two jobs write to `data`: collect's publish job, and the verify
   matrix's publish (manual, no package code) and history (control log only)
   jobs. They share a concurrency group so a push cannot race another.
