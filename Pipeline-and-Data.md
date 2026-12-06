@@ -28,6 +28,12 @@ Implemented:
   and publishes to `data`; `watchdog.yml` opens a `pipeline-stale` issue when
   `meta.json` is older than 72 hours and closes it again when a fresh collect
   lands (runbook: `docs/runbooks/watchdog.md`).
+- **Rules drift** — `rules-drift.yml` rebuilds the Solid 2 export surface from
+  the published packages daily and compares it with `rules/solid2-surface.json`.
+  A moved version or export set opens one `rules: …` issue naming the added and
+  removed names. Rules are never rewritten automatically: a maintainer updates
+  the hints, regenerates the surface and commits it, and the issue closes when
+  the comparison matches again (runbook: `docs/runbooks/rules-drift.md`).
 - **Change events** — each collect diffs every record against the edition already
   published on `data`, and `meta.json` against the previous edition, then appends
   to `events.ndjson`: a new package, a status change, a Solid 2 version change,
