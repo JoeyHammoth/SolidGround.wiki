@@ -253,9 +253,10 @@ record on its own.
   maintainer asks whether the recording is current. The scheduled job records
   the verdict and then goes red once the recording is more than one batch
   behind, so that state cannot sit unnoticed.
-  `/health/` links `controls.json` beside the grouped failures. The Verify
-  workflow runs `pnpm check:live` on every scheduled run and keeps two
-  lifecycles: drift in a published document owns `api: the deployed JSON no
+  `/health/` links `controls.json` beside the grouped failures. The separate
+  `Live API` workflow (05:10 UTC) runs `pnpm check:live` and keeps two
+  lifecycles, so a stale recording is its own red run rather than a matrix
+  failure: drift in a published document owns `api: the deployed JSON no
   longer matches its schemas`, while a record older than the 26-hour window
   owns `api: the recorded deployed-API check is stale`. The second reddens the
   run only when its state is new to that issue, so a single late scheduled run
@@ -271,7 +272,7 @@ record on its own.
   raw schema files rather than the `solid-ground.dev` `$id` values. The refresh
   pull request and the two repository settings it needs are described in the
   [Verify runbook](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/runbooks/verify.md).
-  That job also writes `api-check.json` to the `data` branch and redeploys, and
+  That workflow also writes `api-check.json` to the `data` branch and redeploys, and
   `/health/` reads it under **Deployed API**: pass or fail, when, how many
   endpoints answered and the problems behind a failure. A failed check is
   recorded there too, so the page cannot hide one behind the issue. The same
