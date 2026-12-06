@@ -23,7 +23,8 @@ Output:
 The command exits non-zero when blockers exist, so it can gate CI.
 
 Prefer a browser? The [Check my app](https://joeyhammoth.github.io/SolidGround/check/)
-page parses your `package.json` locally. Nothing is uploaded.
+page parses a `package.json`, `package-lock.json`, `pnpm-lock.yaml` or
+`yarn.lock` locally, using the same parser as the CLI. Nothing is uploaded.
 
 ## Read a package page
 
