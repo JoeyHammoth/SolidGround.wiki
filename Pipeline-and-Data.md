@@ -45,6 +45,10 @@ Implemented:
   cells, so npm leaving `2.0.0-rc.23` on `next` beside `2.0.4` cannot publish
   old prerelease failures as news; the first dispatch planned zero cells for
   that reason (runbook: `docs/runbooks/canary.md`).
+- **Needs help** — `/needs-help/` lists the blocked and in-progress packages by
+  weekly downloads, with the reason, upstream work, attestation state and a
+  migration-guide link, so a contributor can pick the highest-impact package.
+  The order is blast radius, not a quality ranking.
 - **Change events** — each collect diffs every record against the edition already
   published on `data`, and `meta.json` against the previous edition, then appends
   to `events.ndjson`: a new package, a status change, a Solid 2 version change,

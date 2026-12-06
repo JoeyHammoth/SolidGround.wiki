@@ -23,6 +23,7 @@ work with **SolidJS 2**, on which version, and what the evidence is.
 | Check my own app | [Getting started](Getting-Started#check-your-app) |
 | Add a package | [Adding a package](Adding-a-Package) |
 | Correct a status | [Correcting a status](Adding-a-Package#correcting-a-status) |
+| Find a package to help with | [Needs help](https://joeyhammoth.github.io/SolidGround/needs-help/) |
 | Contribute code | [Contributing](Contributing) |
 | Understand the pipeline | [Pipeline and data](Pipeline-and-Data) |
 | Show a badge in my README | [Badges](Getting-Started#badges) |

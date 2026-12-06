@@ -65,8 +65,14 @@ attestations:
     expires: 2027-02-24
 ```
 
-Attestations expire after 90 days by default. If the claim contradicts the
-scan or smoke evidence, the package page shows **disputed** and explains why.
+Attestations expire after 90 days by default. The evidence must be an
+`https://` link on `github.com`, `gist.github.com`, `raw.githubusercontent.com`,
+`npmjs.com` or `www.npmjs.com`, naming a specific run, pull request, release or
+package; `attestedBy` must be a public `github:` or `npm:` handle, and `expires`
+must be a real calendar date. `pnpm validate registry` enforces those rules, and
+CI probes the links: a missing page fails, while a host that refuses an
+anonymous probe only warns. If the claim contradicts the scan or smoke evidence,
+the package page shows **disputed** and explains why.
 
 ## Renames and supersession
 
