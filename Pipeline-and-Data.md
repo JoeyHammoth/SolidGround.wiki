@@ -177,7 +177,8 @@ record on its own.
   would be a supply-chain change.
 - The CLI publish path is manual-only, defaults to a dry run, waits on the
   protected `npm` environment, and refuses the package until #127 settles its
-  scope and build.
+  scope, name and owner. The CLI itself bundles to one `dist/index.js` with no
+  runtime dependencies, and CI installs and runs the packed tarball.
 - Only two jobs write to `data`: collect's publish job, and the verify
   matrix's publish (manual, no package code) and history (control log only)
   jobs. They share a concurrency group so a push cannot race another.
