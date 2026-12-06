@@ -70,12 +70,13 @@ Sandboxed import/build/types verification
 
 - `verify.yml` plans a batch from the published edition (three packages plus the
   controls), runs one cell per job with Harden-Runner in `block` mode, and
-  `smoke:report` validates every
-  artifact. Three control fixtures run in every batch, including one with no
-  root export that must pass through its subpath; if any control answers
-  wrongly, the batch is discarded and no record changes. The block-mode
-  allowlist is exercised by `harden-egress-trial.yml` against a full
-  install/build/types cell before either workflow changes.
+  `smoke:report` validates every artifact. Three control fixtures run in every
+  batch, including one with no root export that must pass through its subpath;
+  if any control answers wrongly, the batch is discarded and no record changes.
+  The block-mode allowlist is exercised by `harden-egress-trial.yml` against a
+  full install/build/types cell before either workflow changes. A plan is capped
+  at 256 cells, and both dispatch forms accept an optional `shard`
+  (`<index>/<count>`) for parallel slices.
 
   The write path exists but is manual: dispatch `Verify` with `publish: true`
   and `smoke:publish` folds the batch into the records it names — `smoke`,
