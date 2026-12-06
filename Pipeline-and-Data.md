@@ -61,17 +61,21 @@ Implemented:
   `/api/v1/events.json`.
 - **Deploy from live data** — `deploy.yml` checks out `data` and builds from it,
   falling back to `fixtures/dataset` with a warning when the branch is
-  unreadable. A collect that changes the dataset dispatches a redeploy.
+  unreadable. A collect that changes the dataset dispatches a redeploy. The
+  daily `Fixture drift` workflow compares that fixture with the `data` edition
+  and keeps one issue open while statuses, `verified` flags or counts differ.
 
-Partially implemented, tracked in
-[#4](https://github.com/JoeyHammoth/SolidGround/issues/4):
+Sandboxed import/build/types verification
+([#4](https://github.com/JoeyHammoth/SolidGround/issues/4)):
 
-- Sandboxed import/build/types verification, phase 0. `verify.yml` plans a batch
-  from the published edition (three packages plus the controls), runs one cell
-  per job with Harden-Runner in `audit` mode, and `smoke:report` validates every
+- `verify.yml` plans a batch from the published edition (three packages plus the
+  controls), runs one cell per job with Harden-Runner in `block` mode, and
+  `smoke:report` validates every
   artifact. Three control fixtures run in every batch, including one with no
   root export that must pass through its subpath; if any control answers
-  wrongly, the batch is discarded and no record changes.
+  wrongly, the batch is discarded and no record changes. The block-mode
+  allowlist is exercised by `harden-egress-trial.yml` against a full
+  install/build/types cell before either workflow changes.
 
   The write path exists but is manual: dispatch `Verify` with `publish: true`
   and `smoke:publish` folds the batch into the records it names — `smoke`,
@@ -164,7 +168,8 @@ record on its own.
 - Static scanning **parses**, never executes.
 - Smoke tests are one package per ephemeral runner, `permissions: contents: read`,
   no secrets, `--ignore-scripts`, hard timeouts, JSON-only artifacts.
-- Egress is restricted with Harden-Runner (audit first, then block).
+- Egress is restricted with Harden-Runner in `block` mode; the allowlist is
+  proven by an egress trial that runs a full cell with the same policy.
 - Only two jobs write to `data`: collect's publish job, and the verify
   matrix's publish (manual, no package code) and history (control log only)
   jobs. They share a concurrency group so a push cannot race another.
