@@ -171,6 +171,10 @@ record on its own.
   no secrets, `--ignore-scripts`, hard timeouts, JSON-only artifacts.
 - Egress is restricted with Harden-Runner in `block` mode; the allowlist is
   proven by an egress trial that runs a full cell with the same policy.
+- Every external workflow action is pinned to a full commit SHA with a version
+  comment, and `Workflow lint` runs actionlint when a workflow changes. A test
+  rejects a tag pin: these jobs run with repository credentials, so a moved tag
+  would be a supply-chain change.
 - Only two jobs write to `data`: collect's publish job, and the verify
   matrix's publish (manual, no package code) and history (control log only)
   jobs. They share a concurrency group so a push cannot race another.

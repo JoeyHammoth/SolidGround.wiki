@@ -4,7 +4,8 @@
 
 Today the checker runs from a clone. The unscoped npm name `solid-ground` is
 already taken by an unrelated package, so **do not** run `npx solid-ground`.
-A scoped CLI release is planned ([issue #9](https://github.com/JoeyHammoth/SolidGround/issues/9)).
+A scoped CLI release is planned; the publish decision is tracked in
+[issue #127](https://github.com/JoeyHammoth/SolidGround/issues/127).
 
 ```bash
 git clone https://github.com/JoeyHammoth/SolidGround.git

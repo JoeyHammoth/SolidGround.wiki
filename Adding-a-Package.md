@@ -71,8 +71,11 @@ Attestations expire after 90 days by default. The evidence must be an
 package; `attestedBy` must be a public `github:` or `npm:` handle, and `expires`
 must be a real calendar date. `pnpm validate registry` enforces those rules, and
 CI probes the links: a missing page fails, while a host that refuses an
-anonymous probe only warns. If the claim contradicts the scan or smoke evidence,
-the package page shows **disputed** and explains why.
+anonymous probe only warns. For a cited GitHub Actions run, `pnpm evidence:runs`
+asks the API whether the run exists, belongs to the repository named in the link
+and concluded successfully; use it when the run is the main evidence. If the
+claim contradicts the scan or smoke evidence, the package page shows
+**disputed** and explains why.
 
 ## Renames and supersession
 
