@@ -42,7 +42,7 @@ Implemented:
   `verified`. A channel or cell older than 48 hours is marked stale, because the
   channel keeps the previous result when a batch loses an artifact; an old cell
   must not read as a pass. A `next` tag that is not newer than stable plans no
-  cells, so npm leaving `2.0.0-rc.23` on `next` beside `2.0.4` cannot publish
+  cells, so npm leaving `2.0.0-rc.23` on `next` beside `2.0.5` cannot publish
   old prerelease failures as news; the first dispatch planned zero cells for
   that reason (runbook: `docs/runbooks/canary.md`).
 - **Needs help** — `/needs-help/` lists the blocked and in-progress packages by
