@@ -1,6 +1,6 @@
 # Methodology
 
-The normative document is
+How a status is decided, in one page. The normative document is
 [`docs/METHODOLOGY.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/METHODOLOGY.md).
 This page is a summary.
 

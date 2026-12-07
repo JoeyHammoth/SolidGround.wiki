@@ -1,5 +1,8 @@
 # Contributing
 
+Where to start, how work is claimed, and what a reviewable contribution looks
+like. Canonical reference: [`CONTRIBUTING.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/CONTRIBUTING.md).
+
 Start with
 [`CONTRIBUTING.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/CONTRIBUTING.md),
 then pick a

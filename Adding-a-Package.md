@@ -1,5 +1,8 @@
 # Adding a package
 
+How a package gets tracked, and how to correct a status with evidence.
+Canonical reference: [`CONTRIBUTING.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/CONTRIBUTING.md).
+
 Inclusion is curated, not automatic. A package is in scope when it depends or
 peers on `solid-js` or `@solidjs/*`, and either meets the download threshold, is
 part of a curated family, or was requested with a use case.

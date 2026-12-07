@@ -1,5 +1,8 @@
 # Pipeline and data
 
+How evidence moves from npm and GitHub to the dataset the site publishes.
+Canonical reference: [`docs/ARCHITECTURE.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/ARCHITECTURE.md).
+
 ## What exists in v0.1
 
 ```text
