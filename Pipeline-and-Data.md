@@ -3,15 +3,14 @@
 How evidence moves from npm and GitHub to the dataset the site publishes.
 Canonical reference: [`docs/ARCHITECTURE.md`](https://github.com/JoeyHammoth/SolidGround/blob/main/docs/ARCHITECTURE.md).
 
-## What exists in v0.1
+## How the pipeline fits together
 
-```text
-registry/*.yml + rules/*.yml
-        │
-        ▼
-collector (npm packuments, downloads)  ──►  pure engine  ──►  fixtures/dataset
-                                                               │
-                                        Astro site + /api/v1 ◄─┘
+```mermaid
+flowchart LR
+  registry["Registry and rules"] --> collector["Collector: npm packuments and downloads"]
+  collector --> engine["Pure engine"]
+  engine --> dataset["fixtures/dataset"]
+  dataset --> site["Astro site and /api/v1"]
 ```
 
 Implemented:
@@ -128,19 +127,14 @@ Sandboxed import/build/types verification
 
 ## Data layout
 
-```text
-data/
-├─ index.json             # compact rows for the table, CLI and search
-                         # index.json, meta.json and solid.json are schema-validated
-├─ meta.json              # counts, versions, freshness, anomaly state
-├─ solid.json             # dist-tags and surface hashes
-├─ events.ndjson          # one change per line, oldest data compacted
-├─ smoke/
-│  └─ controls.jsonl      # control verdicts: 180 days raw, then monthly summaries
-└─ packages/
-   ├─ @kobalte__core.json # scoped names use "__"
-   └─ ...
-```
+| Path on `data` | Contents |
+|---|---|
+| `index.json` | Compact rows for the table, CLI and search; schema-validated |
+| `meta.json` | Counts, versions, freshness and anomaly state; schema-validated |
+| `solid.json` | Dist-tags and surface hashes; schema-validated |
+| `events.ndjson` | One change per line, oldest compacted to monthly summaries |
+| `smoke/controls.jsonl` | Control verdicts: 180 days raw, then monthly summaries |
+| `packages/<name>.json` | Full record; scoped names use `__`, e.g. `@kobalte__core.json` |
 
 Every record has `schemaVersion`, `checkedAt`, `tested` (Solid stable, next,
 rules version, tool version) and links to npm, repository and the migration
@@ -181,9 +175,10 @@ record on its own.
 - The CLI release decision is ADR 0007: `@solid-ground/cli`, owned by
   JoeyHammoth, first version 0.1.0. The package bundles to one `dist/index.js`
   with a dataset snapshot and no runtime dependencies; CI installs and runs the
-  packed tarball. Publishing is manual-only, defaults to a dry run, runs from
-  `main`, and waits on the protected `npm` environment plus an npm organisation
-  and `NPM_TOKEN`.
+  packed tarball. `0.1.0` is published on npm; `0.1.1` is staged and waits on
+  maintainer 2FA. Publishing is manual-only, defaults to a dry run, runs from
+  `main` in the protected `npm` environment, and Actions publishing still needs
+  an `NPM_TOKEN` secret (#127).
 - Only two jobs write to `data`: collect's publish job, and the verify
   matrix's publish (manual, no package code) and history (control log only)
   jobs. They share a concurrency group so a push cannot race another.

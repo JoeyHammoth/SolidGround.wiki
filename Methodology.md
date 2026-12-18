@@ -31,14 +31,21 @@ inside its freshness window. Everything else is *declared*, *analysed* or
 
 ## Decision logic
 
-```text
-no Solid API dependency                  → agnostic
-highest stable line that admits + clean  → ready
-highest prerelease line that admits      → prerelease
-visible upstream Solid 2 work            → in-progress
-deprecated / archived / 18 months stale  → unmaintained
-a line caps Solid 1, or dirty code       → blocked
-otherwise                                → unknown
+```mermaid
+flowchart TD
+  start["Package record"] --> agnosticQ{"Depends on Solid APIs?"}
+  agnosticQ -->|no| agnostic["Framework-agnostic"]
+  agnosticQ -->|yes| stableQ{"Highest stable line admits Solid 2 and is clean?"}
+  stableQ -->|yes| ready["Ready"]
+  stableQ -->|no| prereleaseQ{"Highest prerelease line admits Solid 2?"}
+  prereleaseQ -->|yes| prerelease["Prerelease"]
+  prereleaseQ -->|no| upstreamQ{"Visible upstream Solid 2 work?"}
+  upstreamQ -->|yes| inprogress["In progress"]
+  upstreamQ -->|no| staleQ{"Deprecated, archived, or no release for 18 months?"}
+  staleQ -->|yes| unmaintained["Unmaintained"]
+  staleQ -->|no| blockedQ{"Line caps Solid 1, or code imports removed APIs?"}
+  blockedQ -->|yes| blocked["Blocked"]
+  blockedQ -->|no| unknown["Unknown"]
 ```
 
 Open ranges (`*`, `>=1.7`) technically admit Solid 2 but count only as `D`. If

@@ -27,10 +27,29 @@ Solid version, inside its freshness window. Static analysis alone never produces
 
 ### How often is data refreshed?
 
-The target cadence is: metadata every 6 hours, scans daily and on new versions,
-smoke weekly and on any Solid release, sentinel hourly. v0.1 ships the collector
-and dataset; the scheduled pipeline stages are tracked as issues. Every record
-shows its actual `checkedAt`, and stale records are marked.
+The hourly sentinel checks for Solid releases and upstream changes and triggers
+collection when needed. Scheduled collection also runs daily. Verify smoke and
+controls run daily; Canary runs daily; the deployed-API check runs daily; and
+the watchdog checks freshness hourly. Every record shows its actual `checkedAt`,
+stale records are marked, and [Health](https://joeyhammoth.github.io/SolidGround/health/)
+shows the current age and publish-gate streak.
+
+### How do I install the CLI?
+
+Use the scoped package:
+
+```bash
+npx @solid-ground/cli check package.json
+```
+
+The unscoped name `solid-ground` is taken by an unrelated package. See
+[Getting started](Getting-Started#check-your-app).
+
+### Where can I see changes and the roadmap?
+
+The [Changelog](Changelog) page links to the live changes page, Atom feed and
+`events.json`; every collect appends changes there. The [Roadmap](Roadmap) page
+tracks milestones and open work.
 
 ### Can I use the dataset?
 
